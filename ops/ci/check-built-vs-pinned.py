@@ -404,7 +404,12 @@ def main(argv):
         results = evaluate(pins, source, Git(root), lambda wf: (root / wf).read_text(), now, a.repository)
         flagged = [r for r in results if r["state"] == "unpinned"]
         if a.issue:
-            source.calls += keep_issue(a.repository, flagged, now)
+            try:
+                source.calls += keep_issue(a.repository, flagged, now)
+            except RuntimeError as e:
+                if "has disabled issues" not in str(e):
+                    raise
+                print(f"check-built-vs-pinned: tracking issue skipped, issues are disabled on {a.repository}")
     except (RuntimeError, ValueError) as e:
         print(f"check-built-vs-pinned: {e}")
         return 1
